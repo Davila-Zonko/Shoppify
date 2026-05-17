@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Shoppify — Modern E-Commerce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="assets/css/style.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="logo" onclick="showPage('home')">Shoppify<span>.</span></a>
+    <div class="nav-links" id="nav-links">
+      <a onclick="showPage('home')" class="nl active" id="nl-home">Home</a>
+      <a onclick="showPage('shop')" class="nl" id="nl-shop">Shop</a>
+      <a onclick="showPage('shop','electronics')" class="nl">Electronics</a>
+      <a onclick="showPage('shop','fashion')" class="nl">Fashion</a>
+      <a onclick="showPage('shop','home-living')" class="nl">Home</a>
+    </div>
+    <div class="nav-actions">
+      <div class="search-wrap">
+        <input type="text" id="nav-search" placeholder="Search products..." onkeypress="if(event.key==='Enter')doSearch()"/>
+        <button onclick="doSearch()"><i class="fas fa-search"></i></button>
+      </div>
+      <button class="icon-btn" onclick="toggleWishlist()" title="Wishlist"><i class="fas fa-heart"></i></button>
+      <button class="icon-btn cart-btn" onclick="toggleCart()" title="Cart">
+        <i class="fas fa-shopping-bag"></i>
+        <span class="badge-count" id="cart-count">0</span>
+      </button>
+      <button class="icon-btn user-btn" onclick="toggleUserMenu()" title="Account">
+        <span id="nav-avatar">👤</span>
+      </button>
+      <div class="user-menu" id="user-menu">
+        <div id="user-menu-guest">
+          <button onclick="showAuth('login')"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+          <button onclick="showAuth('register')"><i class="fas fa-user-plus"></i> Register</button>
+        </div>
+        <div id="user-menu-auth" style="display:none">
+          <div class="um-header" id="um-name">Hello!</div>
+          <button onclick="showPage('account')"><i class="fas fa-user"></i> My Account</button>
+          <button onclick="showPage('orders')"><i class="fas fa-box"></i> My Orders</button>
+          <button onclick="showPage('wishlist-page')"><i class="fas fa-heart"></i> Wishlist</button>
+          <button class="um-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+      <button class="ham-btn" id="ham" onclick="toggleNav()"><i class="fas fa-bars"></i></button>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGES -->
+<main id="app">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <p class="hero-tag">New Collection 2026</p>
+        <h1 class="hero-title">Shop What<br>You <em>Love</em></h1>
+        <p class="hero-sub">Discover thousands of products from top brands. Fast delivery, easy returns, best prices.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="showPage('shop')">Shop Now <i class="fas fa-arrow-right"></i></button>
+          <button class="btn btn-outline" onclick="showPage('shop','',{featured:true})">Featured Deals</button>
+        </div>
+        <div class="hero-stats">
+          <div><strong>20K+</strong><span>Products</span></div>
+          <div><strong>50K+</strong><span>Customers</span></div>
+          <div><strong>4.9★</strong><span>Rating</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card hc1"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300" alt=""/><div class="hc-tag">🔥 Hot</div></div>
+        <div class="hero-card hc2"><img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=300" alt=""/><div class="hc-tag">⭐ Top</div></div>
+        <div class="hero-card hc3"><img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=300" alt=""/><div class="hc-tag">💎 New</div></div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section">
+      <div class="section-header"><h2>Shop by Category</h2><button class="see-all" onclick="showPage('shop')">See All</button></div>
+      <div class="cat-grid" id="home-cats"></div>
+    </section>
+
+    <!-- Featured -->
+    <section class="section section-dark">
+      <div class="section-header"><h2>Featured Products</h2><button class="see-all" onclick="showPage('shop','',{featured:true})">See All</button></div>
+      <div class="prod-grid" id="home-featured"></div>
+    </section>
+
+    <!-- Banner -->
+    <section class="promo-banner">
+      <div class="promo-content">
+        <p class="promo-tag">Limited Time</p>
+        <h2>Free Shipping on Orders Over $50</h2>
+        <p>Plus, get 10% off your first order when you create an account today.</p>
+        <button class="btn btn-primary" onclick="showAuth('register')">Get Started</button>
+      </div>
+    </section>
+
+    <!-- New Arrivals -->
+    <section class="section">
+      <div class="section-header"><h2>New Arrivals</h2><button class="see-all" onclick="showPage('shop','',{sort:'newest'})">See All</button></div>
+      <div class="prod-grid" id="home-new"></div>
+    </section>
+  </div>
+
+  <!-- SHOP -->
+  <div class="page" id="page-shop">
+    <div class="shop-layout">
+      <aside class="shop-sidebar">
+        <div class="sidebar-widget">
+          <h3>Categories</h3>
+          <div id="sidebar-cats"></div>
+        </div>
+        <div class="sidebar-widget">
+          <h3>Price Range</h3>
+          <div class="price-range">
+            <div class="price-inputs">
+              <input type="number" id="min-price" placeholder="Min" min="0"/>
+              <span>—</span>
+              <input type="number" id="max-price" placeholder="Max" min="0"/>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="applyPriceFilter()">Apply</button>
+          </div>
+        </div>
+        <div class="sidebar-widget">
+          <h3>Sort By</h3>
+          <select class="fsel" onchange="setSort(this.value)" id="sort-sel">
+            <option value="">Featured</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Newest First</option>
+            <option value="rating">Best Rated</option>
+            <option value="name">Name A-Z</option>
+          </select>
+        </div>
+      </aside>
+      <div class="shop-main">
+        <div class="shop-topbar">
+          <h2 id="shop-title">All Products</h2>
+          <span id="shop-count" class="prod-count"></span>
+        </div>
+        <div class="prod-grid" id="shop-grid"></div>
+        <div class="load-more-wrap" id="load-more-wrap" style="display:none">
+          <button class="btn btn-outline" onclick="loadMore()">Load More Products</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL -->
+  <div class="page" id="page-product">
+    <div class="breadcrumb" id="product-breadcrumb"></div>
+    <div class="product-detail" id="product-detail"></div>
+    <section class="section" style="margin-top:60px">
+      <div class="section-header"><h2>You May Also Like</h2></div>
+      <div class="prod-grid" id="related-grid"></div>
+    </section>
+  </div>
+
+  <!-- CART DRAWER -->
+  <div class="drawer-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h3><i class="fas fa-shopping-bag"></i> My Cart</h3>
+      <button onclick="toggleCart()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="cart-body" id="cart-body">
+      <div class="cart-empty"><i class="fas fa-shopping-bag"></i><p>Your cart is empty</p><button class="btn btn-primary" onclick="toggleCart();showPage('shop')">Start Shopping</button></div>
+    </div>
+    <div class="cart-footer" id="cart-footer" style="display:none">
+      <div class="cart-totals" id="cart-totals"></div>
+      <button class="btn btn-primary btn-full" onclick="goCheckout()"><i class="fas fa-lock"></i> Checkout</button>
+      <button class="btn btn-outline btn-full" onclick="toggleCart();showPage('shop')">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- WISHLIST -->
+  <div class="page" id="page-wishlist-page">
+    <div class="page-header"><h1>My Wishlist</h1></div>
+    <div class="prod-grid" id="wish-grid"></div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="page" id="page-checkout">
+    <div class="page-header"><h1><i class="fas fa-lock"></i> Checkout</h1></div>
+    <div class="checkout-layout">
+      <div class="checkout-form">
+        <div class="checkout-section">
+          <h3><span class="step-num">1</span> Shipping Information</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="co-name" placeholder="John Doe"/></div>
+            <div class="form-group"><label>Email</label><input type="email" id="co-email" placeholder="you@example.com"/></div>
+          </div>
+          <div class="form-group"><label>Phone</label><input type="tel" id="co-phone" placeholder="+1 234 567 8900"/></div>
+          <div class="form-group"><label>Address</label><input type="text" id="co-address" placeholder="123 Main Street"/></div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input type="text" id="co-city" placeholder="New York"/></div>
+            <div class="form-group"><label>Country</label><input type="text" id="co-country" placeholder="United States"/></div>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <h3><span class="step-num">2</span> Payment Method</h3>
+          <div class="payment-opts">
+            <label class="pay-opt active" id="po-cod"><input type="radio" name="payment" value="cod" checked onchange="selPay(this)"/><i class="fas fa-money-bill-wave"></i><span>Cash on Delivery</span></label>
+            <label class="pay-opt" id="po-card"><input type="radio" name="payment" value="card" onchange="selPay(this)"/><i class="fas fa-credit-card"></i><span>Credit/Debit Card</span></label>
+            <label class="pay-opt" id="po-paypal"><input type="radio" name="payment" value="paypal" onchange="selPay(this)"/><i class="fab fa-paypal"></i><span>PayPal</span></label>
+          </div>
+          <div id="card-fields" style="display:none;margin-top:16px">
+            <div class="form-group"><label>Card Number</label><input type="text" placeholder="4242 4242 4242 4242" maxlength="19"/></div>
+            <div class="form-row">
+              <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY"/></div>
+              <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="4"/></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label>Order Notes (optional)</label><textarea id="co-notes" rows="3" placeholder="Special instructions..."></textarea></div>
+        <button class="btn btn-primary btn-full" onclick="placeOrder()"><i class="fas fa-check-circle"></i> Place Order</button>
+      </div>
+      <div class="checkout-summary" id="checkout-summary"></div>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS -->
+  <div class="page" id="page-order-success">
+    <div class="success-page">
+      <div class="success-icon">🎉</div>
+      <h1>Order Placed Successfully!</h1>
+      <p id="order-success-msg">Your order has been received and is being processed.</p>
+      <div class="success-actions">
+        <button class="btn btn-primary" onclick="showPage('orders')">View My Orders</button>
+        <button class="btn btn-outline" onclick="showPage('home')">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="page-header"><h1>My Orders</h1></div>
+    <div id="orders-list"></div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="page" id="page-account">
+    <div class="page-header"><h1>My Account</h1></div>
+    <div class="account-layout">
+      <div class="account-card">
+        <h3>Profile Information</h3>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="acc-name"/></div>
+          <div class="form-group"><label>Phone</label><input type="text" id="acc-phone"/></div>
+        </div>
+        <div class="form-group"><label>Address</label><input type="text" id="acc-address"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>City</label><input type="text" id="acc-city"/></div>
+          <div class="form-group"><label>Country</label><input type="text" id="acc-country"/></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="auth-overlay" onclick="closeAuth()"></div>
+  <div class="auth-modal" id="auth-modal">
+    <!-- LOGIN -->
+    <div id="auth-login">
+      <div class="auth-modal-hd"><h2>Welcome Back</h2><button onclick="closeAuth()"><i class="fas fa-times"></i></button></div>
+      <div class="err" id="err-login"></div>
+      <div class="ok" id="ok-login"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="l-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><div class="input-wrap"><input type="password" id="l-pass" placeholder="••••••••"/><button class="eye-btn" onclick="toggleEye('l-pass',this)"><i class="fas fa-eye"></i></button></div></div>
+      <div style="text-align:right;margin-bottom:16px"><a class="link" onclick="showAuth('forgot')">Forgot password?</a></div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+      <p class="auth-switch">No account? <a class="link" onclick="showAuth('register')">Register here</a></p>
+    </div>
+    <!-- REGISTER -->
+    <div id="auth-register" style="display:none">
+      <div class="auth-modal-hd"><h2>Create Account</h2><button onclick="closeAuth()"><i class="fas fa-times"></i></button></div>
+      <div class="err" id="err-register"></div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="r-name" placeholder="Jane Doe"/></div>
+      <div class="form-group"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><div class="input-wrap"><input type="password" id="r-pass" placeholder="Min. 6 characters"/><button class="eye-btn" onclick="toggleEye('r-pass',this)"><i class="fas fa-eye"></i></button></div></div>
+      <div class="form-group"><label>Confirm Password</label><div class="input-wrap"><input type="password" id="r-confirm" placeholder="Repeat password"/><button class="eye-btn" onclick="toggleEye('r-confirm',this)"><i class="fas fa-eye"></i></button></div></div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()"><i class="fas fa-user-plus"></i> Create Account</button>
+      <p class="auth-switch">Have an account? <a class="link" onclick="showAuth('login')">Sign in</a></p>
+    </div>
+    <!-- FORGOT -->
+    <div id="auth-forgot" style="display:none">
+      <div class="auth-modal-hd"><h2>Reset Password</h2><button onclick="closeAuth()"><i class="fas fa-times"></i></button></div>
+      <div class="err" id="err-forgot"></div>
+      <div class="ok" id="ok-forgot"></div>
+      <p style="font-size:13px;color:#777;margin-bottom:20px">Enter your email to receive a reset link.</p>
+      <div class="form-group"><label>Email</label><input type="email" id="f-email" placeholder="you@example.com"/></div>
+      <button class="btn btn-primary btn-full" onclick="doForgot()"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+      <p class="auth-switch"><a class="link" onclick="showAuth('login')">← Back to Sign In</a></p>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">Shoppify<span>.</span></div>
+      <p>Your one-stop destination for everything you love. Quality products, fast delivery, amazing prices.</p>
+      <div class="social-links">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Shop</h4>
+      <a onclick="showPage('shop')">All Products</a>
+      <a onclick="showPage('shop','electronics')">Electronics</a>
+      <a onclick="showPage('shop','fashion')">Fashion</a>
+      <a onclick="showPage('shop','home-living')">Home & Living</a>
+    </div>
+    <div class="footer-links">
+      <h4>Account</h4>
+      <a onclick="showAuth('login')">Sign In</a>
+      <a onclick="showAuth('register')">Register</a>
+      <a onclick="showPage('orders')">My Orders</a>
+      <a onclick="showPage('wishlist-page')">Wishlist</a>
+    </div>
+    <div class="footer-links">
+      <h4>Help</h4>
+      <a href="#">Shipping Policy</a>
+      <a href="#">Returns</a>
+      <a href="#">FAQ</a>
+      <a href="#">Contact Us</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Shoppify. Built with ❤️ | All rights reserved.</p>
+    <div class="pay-icons"><i class="fab fa-cc-visa"></i><i class="fab fa-cc-mastercard"></i><i class="fab fa-cc-paypal"></i><i class="fab fa-cc-apple-pay"></i></div>
+  </div>
+</footer>
+
+<div id="toast-box"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
